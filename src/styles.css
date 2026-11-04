@@ -232,10 +232,10 @@ button:focus-visible {
 }
 
 .hero .hero-title {
-  margin: 0;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
-  width: 100%;
+  width: fit-content;
   font-family: var(--font-ui);
   font-size: clamp(1.625rem, 5.5vw, 2rem);
   font-weight: 600;
@@ -716,7 +716,7 @@ button:focus-visible {
 }
 
 .spotify-morph__body {
-  padding: 0 var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 .spotify-morph__detail {
@@ -2106,6 +2106,18 @@ a.extras-row:hover .extras-row__icon {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.projects-grid__avatar-img.logo-on-circle,
+.project-modal__icon.logo-on-circle {
+  box-sizing: border-box;
+  padding: 15%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.project-modal__icon.logo-on-circle {
+  border-radius: 50%;
 }
 
 /* Project detail modal */

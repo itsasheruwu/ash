@@ -102,6 +102,13 @@ describe('Ash social hub', () => {
     expect(youtube).toHaveAttribute('href', 'https://www.youtube.com/@itsasheruwu')
     expect(youtube).toHaveAttribute('target', '_blank')
     expect(youtube).toHaveAttribute('rel', 'noopener noreferrer')
+
+    const threads = screen.getByRole('link', { name: /open threads/i })
+    expect(threads).toHaveAttribute('href', 'https://www.threads.com/@itsdavidig')
+    expect(threads).toHaveAttribute('target', '_blank')
+    expect(threads).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('heading', { level: 3, name: 'Threads' })).toBeInTheDocument()
+    expect(within(threads).getByText('@itsdavidig')).toBeInTheDocument()
   })
 
   it('has no coming-soon links in profile', async () => {
@@ -171,6 +178,7 @@ describe('Ash social hub', () => {
     render(<App />)
     await flushAsyncUi()
     expect(screen.getByRole('heading', { level: 2, name: 'Development Projects' })).toBeInTheDocument()
+    expect(screen.getByText("Projects I've shipped and maintain.")).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Programming languages' })).toHaveTextContent('TypeScript')
     expect(screen.getByRole('button', { name: /view details for veo/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /view details for crop photos/i })).toBeInTheDocument()
@@ -190,6 +198,7 @@ describe('Ash social hub', () => {
       'View details for Crop Photos',
       'View details for Graft',
       'View details for Veo',
+      'View details for Vey Link',
       'View details for Video Frame Post Picker',
     ])
   })
@@ -210,17 +219,16 @@ describe('Ash social hub', () => {
     expect(tools.getByText('Codex Pro Lite')).toBeInTheDocument()
     expect(tools.getByText('Wispr Flow')).toBeInTheDocument()
     expect(tools.getByText('Free')).toBeInTheDocument()
-    expect(tools.getByText('X Subscription Premium')).toBeInTheDocument()
-    expect(tools.getByText('$30/mo')).toBeInTheDocument()
+    expect(tools.getByText('X Unified Super')).toBeInTheDocument()
     expect(tools.getByText('Claude Max 5x')).toBeInTheDocument()
-    expect(tools.getAllByText('$100/mo')).toHaveLength(2)
+    expect(tools.getAllByText('$100/mo')).toHaveLength(3)
     expect(tools.queryByText('Cursor Pro')).not.toBeInTheDocument()
     expect(tools.queryByText('OpenCode Go')).not.toBeInTheDocument()
     expect(tools.getAllByRole('listitem').slice(-4).map((item) => item.textContent)).toEqual([
       'Claude Max 5x$100/mo',
       'Codex Pro Lite$100/mo',
       'Wispr FlowFree',
-      'X Subscription Premium$30/mo',
+      'X Unified Super$100/mo',
     ])
   })
 

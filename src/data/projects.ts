@@ -3,7 +3,8 @@ export type Project = {
   name: string
   tagline: string
   description: string
-  githubUrl: string
+  githubUrl?: string
+  siteUrl?: string
   iconSrc: string
   tags: string[]
 }
@@ -68,5 +69,15 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/itsasheruwu/video-frame-post-picker',
     iconSrc: `${import.meta.env.BASE_URL}projects/video-frame-post-picker.png`,
     tags: ['Codex skill', 'ffmpeg', 'Instagram'],
+  },
+  {
+    id: 'vey-link',
+    name: 'Vey Link',
+    tagline: 'One desk. One flow.',
+    description:
+      'One mouse and keyboard across Mac and Windows. Move past the edge of a screen and keep going on the other computer, with the keyboard following.',
+    siteUrl: 'https://getveylink.app/',
+    iconSrc: `${import.meta.env.BASE_URL}projects/vey-link.svg`,
+    tags: ['macOS', 'Windows', 'Desktop'],
   },
 ]

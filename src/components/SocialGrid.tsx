@@ -4,6 +4,7 @@ import {
   FaDiscord,
   FaInstagram,
   FaSpotify,
+  FaThreads,
   FaThumbtack,
   FaTiktok,
   FaYoutube,
@@ -33,6 +34,7 @@ const iconMap: Record<SocialLink['id'], IconType> = {
   apple_music: FaApple,
   youtube: FaYoutube,
   tiktok: FaTiktok,
+  threads: FaThreads,
 }
 
 const chooserPlatforms: Partial<Record<SocialLink['id'], string>> = {

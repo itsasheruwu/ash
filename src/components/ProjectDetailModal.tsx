@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { FaGithub, FaXmark } from 'react-icons/fa6'
+import { FaArrowUpRightFromSquare, FaGithub, FaXmark } from 'react-icons/fa6'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Project } from '../data/projects'
@@ -83,7 +83,10 @@ function ProjectDetailModal({ project, isOpen, isClosing, onClose }: ProjectDeta
 
             <div className="project-modal__header">
               <img
-                className="project-modal__icon"
+                className={cn(
+                  'project-modal__icon',
+                  project.id === 'vey-link' && 'logo-on-circle',
+                )}
                 src={project.iconSrc}
                 alt=""
                 width={56}
@@ -109,16 +112,30 @@ function ProjectDetailModal({ project, isOpen, isClosing, onClose }: ProjectDeta
               ))}
             </ul>
 
-            <a
-              className={cn(buttonVariants({ variant: 'outline' }), 'project-modal__github')}
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaGithub aria-hidden="true" />
-              View on GitHub
-              <span className="visually-hidden"> (opens in new tab)</span>
-            </a>
+            {project.githubUrl ? (
+              <a
+                className={cn(buttonVariants({ variant: 'outline' }), 'project-modal__github')}
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaGithub aria-hidden="true" />
+                View on GitHub
+                <span className="visually-hidden"> (opens in new tab)</span>
+              </a>
+            ) : null}
+            {project.siteUrl ? (
+              <a
+                className={cn(buttonVariants({ variant: 'outline' }), 'project-modal__github')}
+                href={project.siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaArrowUpRightFromSquare aria-hidden="true" />
+                Visit site
+                <span className="visually-hidden"> (opens in new tab)</span>
+              </a>
+            ) : null}
           </>
         ) : null}
       </div>

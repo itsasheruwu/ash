@@ -37,7 +37,7 @@ export const devTools: DevTool[] = [
   },
   {
     id: 'x',
-    name: 'X Subscription Premium',
-    priceLabel: '$30/mo',
+    name: 'X Unified Super',
+    priceLabel: '$100/mo',
   },
 ]

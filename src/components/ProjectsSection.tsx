@@ -116,7 +116,7 @@ function ProjectsSection() {
               Development Projects
             </h2>
             <p className="t-stagger-line t-stagger-line--2 projects-section__subtitle">
-              Open-source projects I&apos;ve shipped and maintain.
+              Projects I&apos;ve shipped and maintain.
             </p>
           </div>
 
@@ -193,7 +193,9 @@ function ProjectsSection() {
 
           <AvatarGroup
             className="projects-grid"
-            items={projects.map((project) => (
+            items={[...projects]
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((project) => (
               <span key={project.id} className="t-tt-wrap">
                 <button
                   type="button"
@@ -203,7 +205,10 @@ function ProjectsSection() {
                   aria-describedby={`project-tt-${project.id}`}
                 >
                   <img
-                    className="projects-grid__avatar-img"
+                    className={cn(
+                      'projects-grid__avatar-img',
+                      project.id === 'vey-link' && 'logo-on-circle',
+                    )}
                     src={project.iconSrc}
                     alt=""
                     width={48}

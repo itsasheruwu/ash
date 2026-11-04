@@ -1,7 +1,7 @@
 export type SocialLinkStatus = 'active' | 'coming_soon'
 
 export type SocialLink = {
-  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok'
+  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok' | 'threads'
   label: string
   handle?: string
   url?: string
@@ -105,6 +105,13 @@ export const profile: ProfileConfig = {
       handle: '@itsash583 & @calissick',
       url: 'https://www.tiktok.com/@itsash583',
       artistUrl: 'https://www.tiktok.com/@calissick',
+      status: 'active',
+    },
+    {
+      id: 'threads',
+      label: 'Threads',
+      handle: '@itsdavidig',
+      url: 'https://www.threads.com/@itsdavidig',
       status: 'active',
     },
   ],
