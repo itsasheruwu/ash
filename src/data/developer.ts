@@ -1,5 +1,5 @@
 export type DevTool = {
-  id: 'claude' | 'codex' | 'wispr' | 'x'
+  id: 'claude' | 'chatgpt'
   name: string
   priceLabel: string
   /** When set, price is clickable and reveals this note. */
@@ -26,18 +26,8 @@ export const devTools: DevTool[] = [
     priceLabel: '$100/mo',
   },
   {
-    id: 'codex',
-    name: 'Codex Pro Lite',
-    priceLabel: '$100/mo',
-  },
-  {
-    id: 'wispr',
-    name: 'Wispr Flow',
-    priceLabel: 'Free',
-  },
-  {
-    id: 'x',
-    name: 'X Unified Super',
-    priceLabel: '$100/mo',
+    id: 'chatgpt',
+    name: 'ChatGPT Pro 20x',
+    priceLabel: '$200/mo',
   },
 ]

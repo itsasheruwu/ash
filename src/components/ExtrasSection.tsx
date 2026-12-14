@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
-import { FaChevronDown, FaTerminal } from 'react-icons/fa6'
+import { FiChevronDown, FiMoreHorizontal } from 'react-icons/fi'
+import { CursorIcon } from './icons/CursorIcon'
 import type { IconType } from 'react-icons'
 import { cn } from '@/lib/utils'
 import { OpenCodeIcon } from './icons/OpenCodeIcon'
@@ -11,7 +12,7 @@ type ExtrasSectionProps = {
 }
 
 const iconMap: Partial<Record<ExtraItem['id'], IconType>> = {
-  cursor: FaTerminal,
+  cursor: CursorIcon as IconType,
   opencode: OpenCodeIcon as IconType,
 }
 
@@ -23,22 +24,29 @@ function ExtrasSection({ items, heading = 'More' }: ExtrasSectionProps) {
 
   return (
     <section className="extras-section" aria-labelledby="extras-heading">
-      <h2 id="extras-heading" className="extras-section__heading">
+      <h2 id="extras-heading" className="extras-section__heading" aria-label={heading}>
         <button
           type="button"
-          className="extras-section__trigger"
+          className="social-card extras-section__trigger"
+          aria-label={heading}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
         >
-          <span className="extras-section__title">{heading}</span>
-          <FaChevronDown
+          <span className="card-icon card-icon--more" aria-hidden="true">
+            <FiMoreHorizontal />
+          </span>
+          <span className="card-copy">
+            <span className="extras-section__title">{heading}</span>
+            <span className="extras-section__hint">Extras &amp; referrals</span>
+          </span>
+          <FiChevronDown
             className={cn('extras-section__chev', open && 'extras-section__chev--open')}
             aria-hidden="true"
           />
         </button>
       </h2>
-      <div id={panelId} hidden={!open}>
+      <div className="extras-panel" id={panelId} inert={!open} aria-hidden={!open}>
         <ul className="extras-list">
           {items.map((item) => {
             const Icon = iconMap[item.id]

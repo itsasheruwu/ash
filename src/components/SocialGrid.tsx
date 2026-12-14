@@ -1,6 +1,4 @@
 import {
-  FaApple,
-  FaCodeBranch,
   FaDiscord,
   FaInstagram,
   FaSpotify,
@@ -9,6 +7,8 @@ import {
   FaTiktok,
   FaYoutube,
 } from 'react-icons/fa6'
+import { FiArrowUpRight, FiChevronRight } from 'react-icons/fi'
+import { SiApplemusic, SiOpenai } from 'react-icons/si'
 import type { IconType } from 'react-icons'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -29,28 +29,13 @@ type SocialGridProps = {
 
 const iconMap: Record<SocialLink['id'], IconType> = {
   instagram: FaInstagram,
+  chatgpt: SiOpenai,
   spotify: FaSpotify,
   discord: FaDiscord,
-  apple_music: FaApple,
+  apple_music: SiApplemusic,
   youtube: FaYoutube,
   tiktok: FaTiktok,
   threads: FaThreads,
-}
-
-const chooserPlatforms: Partial<Record<SocialLink['id'], string>> = {
-  instagram: 'Instagram',
-  tiktok: 'TikTok',
-}
-
-function chooserOptionLabels(link: SocialLink): { primary: string; secondary: string } {
-  const parts = (link.handle ?? '')
-    .split(/\s*&\s*/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-  if (parts.length >= 2) {
-    return { primary: parts[0], secondary: parts[1] }
-  }
-  return { primary: 'Profile', secondary: 'Other' }
 }
 
 function SocialGrid({ links }: SocialGridProps) {
@@ -64,18 +49,20 @@ function SocialGrid({ links }: SocialGridProps) {
     <div className="social-grid">
       {orderedLinks.map((link) => {
         const Icon = iconMap[link.id]
-        const chooserPlatform = chooserPlatforms[link.id]
-        const hasProfileChooser =
-          Boolean(chooserPlatform) && link.status === 'active' && Boolean(link.url && link.artistUrl)
+        const additional = link.additionalProfiles ?? []
+        const hasProfileChooser = link.status === 'active' && link.url && additional.length > 0
+        const subtitle = hasProfileChooser
+          ? `${link.handle} + ${additional.length} more`
+          : link.handle
 
         const cardContent = (
           <>
-            <div className="card-icon" aria-hidden="true">
+            <div className={`card-icon card-icon--${link.id}`} aria-hidden="true">
               <Icon />
             </div>
             <div className="card-copy">
               <h3>{link.label}</h3>
-              <p>{link.handle ?? (link.status === 'coming_soon' ? 'Coming Soon' : 'Live now')}</p>
+              <p>{subtitle ?? (link.status === 'coming_soon' ? 'Coming Soon' : 'Live now')}</p>
             </div>
             {link.status === 'coming_soon' ? (
               <Badge
@@ -86,18 +73,20 @@ function SocialGrid({ links }: SocialGridProps) {
               </Badge>
             ) : hasProfileChooser ? (
               <span className="social-card__chooser-cue" aria-hidden="true">
-                <FaCodeBranch />
+                <FiChevronRight />
               </span>
             ) : link.primary ? (
               <span className="social-card__pin" aria-hidden="true">
                 <FaThumbtack />
               </span>
-            ) : null}
+            ) : (
+              <FiArrowUpRight className="social-card__arrow" aria-hidden="true" />
+            )}
           </>
         )
 
-        if (hasProfileChooser && chooserPlatform && link.url && link.artistUrl) {
-          const optionLabels = chooserOptionLabels(link)
+        if (hasProfileChooser && link.url) {
+          const profiles = [{ handle: link.handle, url: link.url }, ...additional]
           return (
             <Dialog key={link.id}>
               <DialogTrigger
@@ -108,38 +97,29 @@ function SocialGrid({ links }: SocialGridProps) {
               >
                 {cardContent}
                 <span className="visually-hidden">
-                  Choose which profile to open. Opens {chooserPlatform} in a new tab.
+                  Choose which profile to open. Opens {link.label} in a new tab.
                 </span>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
+              <DialogContent className="profile-dialog">
                 <DialogHeader>
-                  <DialogTitle>{chooserPlatform}</DialogTitle>
-                  <DialogDescription>Pick which profile to open in {chooserPlatform}.</DialogDescription>
+                  <span className={`card-icon card-icon--${link.id}`} aria-hidden="true">
+                    <Icon />
+                  </span>
+                  <DialogTitle>{link.label}</DialogTitle>
+                  <DialogDescription>Which profile would you like to open?</DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-3 pt-1">
+                {profiles.map(({ handle, url }) => (
                   <a
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'lg' }),
-                      'w-full justify-center rounded-full no-underline'
-                    )}
-                    href={link.url}
+                    key={url}
+                    className={cn(buttonVariants({ variant: 'outline' }), 'profile-option')}
+                    href={url}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {optionLabels.primary}
+                    {handle}
+                    <FiArrowUpRight aria-hidden="true" />
                   </a>
-                  <a
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'lg' }),
-                      'w-full justify-center rounded-full no-underline'
-                    )}
-                    href={link.artistUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {optionLabels.secondary}
-                  </a>
-                </div>
+                ))}
               </DialogContent>
             </Dialog>
           )

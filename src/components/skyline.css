@@ -1,0 +1,248 @@
+.skyline {
+  --night: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 65% 18%, #2c2756, #0b102a 65%, #070d25);
+}
+
+.skyline__view {
+  height: max(108%, 47vw);
+  position: relative;
+  transform: translateY(calc(-7% * var(--night)));
+}
+
+.skyline img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.skyline img + img {
+  opacity: var(--night);
+}
+
+.skyline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 39% 68% at 50% 44%, rgb(8 11 38 / 52%), transparent),
+    linear-gradient(0deg, rgb(5 9 28 / 54%), transparent 34%);
+}
+
+.glint {
+  position: absolute;
+  width: 1rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: #fff6dd;
+  clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%);
+  opacity: 0;
+}
+
+.meteor {
+  position: absolute;
+  left: 77%;
+  top: -2%;
+  rotate: -24deg;
+  width: 9vw;
+  height: 2px;
+  background: linear-gradient(90deg, #fff1ce, #ffbeb690 18%, transparent);
+  opacity: 0;
+}
+
+@keyframes glint {
+  0%, 70%, 100% { transform: scale(0.35); opacity: 0; }
+  85% { transform: scale(1); opacity: 0.95; }
+}
+
+@keyframes meteor {
+  0%, 78% { transform: translateX(0); opacity: 0; }
+  83% { opacity: 1; }
+  93%, 100% { transform: translateX(-28vw); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint { animation: glint 5s ease-in-out infinite; }
+  .meteor { animation: meteor 10s -6s linear infinite; }
+}
+
+.skyline[data-paused="true"] i {
+  animation-play-state: paused;
+}
+
+.scene-actions {
+  display: flex;
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+  gap: 0.5rem;
+  z-index: 10;
+}
+
+.scene-actions button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.125rem;
+  color: var(--text);
+  background-color: rgb(11 15 41 / 66%);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.scene-actions button:hover { background-color: #2a2d49; }
+.motion-toggle svg { fill: currentColor; width: 1rem; }
+
+.share [role="status"]:not(:empty) {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  white-space: nowrap;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  font-size: 0.8125rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.875rem;
+}
+
+@media (min-width: 64rem) {
+  .scene-actions { position: fixed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-actions .motion-toggle { display: none; }
+  .skyline__view { transform: none; }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .skyline__view {
+    height: min(105%, max(30rem, 89vw));
+    mask-image: linear-gradient(black 77%, transparent);
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 60rem) {
+  .skyline__view {
+    height: 36rem;
+    mask-image: linear-gradient(black 79%, transparent);
+  }
+}
+
+@media (max-width: 40rem) {
+  .skyline__view {
+    height: 27.5rem;
+    width: max(100%, 42rem);
+    left: 90%;
+    translate: -90% 0;
+    margin-top: 1.5rem;
+    mask-image: linear-gradient(transparent, black 9% 80%, transparent);
+  }
+
+  .skyline::after {
+    background: radial-gradient(ellipse 51% 12rem at 50% 11rem, rgb(7 11 36 / 76%), transparent);
+  }
+}
+
+/* Foreground lights travel faster than the horizon as night falls. */
+.skyline__lights {
+  position: absolute;
+  inset: 0;
+  opacity: var(--night);
+  transform: translateY(calc(-28% * var(--night)));
+}
+
+.skyline__lights::before {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  color: #ffdfb6;
+  box-shadow:
+    4vw 69vh, 11vw 94vh, 19vw 75vh, 27vw 43vh, 8vw 119vh,
+    73vw 57vh, 81vw 99vh, 92vw 47vh, 98vw 66vh, 89vw 115vh;
+  filter: drop-shadow(0 0 4px #ff9861);
+}
+
+.tower-light {
+  position: absolute;
+  left: 14.8%;
+  top: 53%;
+  width: 3px;
+  height: 3px;
+  background-color: #ffba9f;
+  box-shadow: 0 0 7px 3px #ff4545;
+}
+
+.rooftop-cat {
+  position: absolute;
+  top: 54%;
+  left: 89%;
+  translate: -50% 0;
+  width: max(5%, 2.75rem);
+  height: 14%;
+  border-radius: 40%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rooftop-cat svg {
+  width: clamp(1.125rem, 1.75vw, 2rem);
+  position: absolute;
+  bottom: 100%;
+  left: 33%;
+  translate: -50% 0;
+  opacity: 0;
+  filter: drop-shadow(0 2px #4b205f);
+  animation: purr 1.3s ease-out;
+}
+
+@media (max-width: 40rem) {
+  .rooftop-cat svg {
+    bottom: 50%;
+    left: -15%;
+  }
+}
+
+@media (max-width: 22rem) {
+  .skyline__view {
+    width: 38rem;
+    left: 92%;
+    translate: -92% 0;
+  }
+}
+
+@keyframes purr {
+  0% { opacity: 0; }
+  15%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tower-light { animation: beacon 3s ease-in-out infinite; }
+  .skyline[data-paused="false"] .rooftop-cat svg {
+    animation: purr 1.3s ease-out, heart-rise 1.3s ease-out;
+  }
+
+  @keyframes beacon {
+    0%, 60%, 100% { opacity: 0.15; }
+    80% { opacity: 1; }
+  }
+
+  @keyframes heart-rise {
+    from { transform: translateY(0.25rem) scale(0.7); }
+    to { transform: translateY(-1.5rem); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rooftop-cat svg { animation-duration: 1.3s !important; }
+}

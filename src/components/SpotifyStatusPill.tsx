@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { FaChevronDown, FaSpotify } from 'react-icons/fa6'
+import { FaSpotify } from 'react-icons/fa6'
+import { FiChevronDown } from 'react-icons/fi'
 
 import { extractVibrantColorsFromImageUrl, padStopsToFourColors } from '@/lib/extractVibrantColorsFromImageUrl'
 import {
@@ -285,14 +286,8 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
 
   const trackTitle = displayTrackTitle(track.name)
 
-  const label =
-    isTransitioning
-      ? `Transitioning soon: ${trackTitle}, ${track.artist}`
-      : state === 'playing'
-        ? `Now playing: ${trackTitle}, ${track.artist}`
-      : state === 'paused'
-        ? `Paused: ${trackTitle}, ${track.artist}`
-        : `Last played: ${trackTitle}, ${track.artist}`
+  const status = state === 'playing' ? 'Now playing' : state === 'paused' ? 'Paused' : 'Last played'
+  const label = `${isTransitioning ? 'Transitioning soon' : status}: ${trackTitle}, ${track.artist}`
 
   const titleClassName = cn(
     'spotify-status-pill__title',
@@ -302,19 +297,14 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
   const innerCore = (
     <>
       <FaSpotify className="spotify-status-pill__brand" aria-hidden="true" />
-      <span
-        className={`spotify-status-pill__dot${state === 'playing' ? ' spotify-status-pill__dot--live' : ''}`}
-        aria-hidden="true"
-      />
       <span className="spotify-status-pill__copy">
-        <span className="spotify-status-pill__line1">
-          <span className={titleClassName} style={titleArtStops ?? undefined}>
-            {trackTitle}
-          </span>
+        <span className={titleClassName} style={titleArtStops ?? undefined}>
+          {trackTitle}
         </span>
-        {track.artist ? (
-          <span className="spotify-status-pill__artist">{track.artist}</span>
-        ) : null}
+        <span className="spotify-status-pill__artist">
+          {state === 'playing' && <span className="spotify-status-pill__dot--live" aria-hidden="true" />}
+          {status}{track.artist && ` · ${track.artist}`}
+        </span>
       </span>
     </>
   )
@@ -346,7 +336,7 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
           }}
         >
             {innerCore}
-            <FaChevronDown
+            <FiChevronDown
               className={cn('spotify-morph__chev', expanded && 'spotify-morph__chev--open')}
               aria-hidden="true"
             />

@@ -1,11 +1,11 @@
 export type SocialLinkStatus = 'active' | 'coming_soon'
 
 export type SocialLink = {
-  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok' | 'threads'
+  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok' | 'threads' | 'chatgpt'
   label: string
   handle?: string
   url?: string
-  artistUrl?: string
+  additionalProfiles?: { handle: string; url: string }[]
   status: SocialLinkStatus
   primary?: boolean
 }
@@ -66,9 +66,12 @@ export const profile: ProfileConfig = {
     {
       id: 'instagram',
       label: 'Instagram',
-      handle: '@itsdavidig & @calissick',
+      handle: '@itsdavidig',
       url: 'https://www.instagram.com/itsdavidig/',
-      artistUrl: 'https://www.instagram.com/calissick/',
+      additionalProfiles: [
+        { handle: '@calissick', url: 'https://www.instagram.com/calissick/' },
+        { handle: '@riletto.app', url: 'https://www.instagram.com/riletto.app/' },
+      ],
       status: 'active',
     },
     {
@@ -76,6 +79,13 @@ export const profile: ProfileConfig = {
       label: 'Spotify',
       handle: '@ash',
       url: 'https://open.spotify.com/user/316plljirvcpala37jqitv2fhese?si=512c3823d07749a2',
+      status: 'active',
+    },
+    {
+      id: 'chatgpt',
+      label: 'ChatGPT',
+      handle: '@itsasheruwu',
+      url: 'https://chatgpt.com/u/itsasheruwu',
       status: 'active',
     },
     {
@@ -97,14 +107,20 @@ export const profile: ProfileConfig = {
       label: 'YouTube',
       handle: '@itsasheruwu',
       url: 'https://www.youtube.com/@itsasheruwu',
+      additionalProfiles: [
+        { handle: '@rilettodotapp', url: 'https://www.youtube.com/@rilettodotapp' },
+      ],
       status: 'active',
     },
     {
       id: 'tiktok',
       label: 'TikTok',
-      handle: '@itsash583 & @calissick',
+      handle: '@itsash583',
       url: 'https://www.tiktok.com/@itsash583',
-      artistUrl: 'https://www.tiktok.com/@calissick',
+      additionalProfiles: [
+        { handle: '@calissick', url: 'https://www.tiktok.com/@calissick' },
+        { handle: '@soldoesthings', url: 'https://www.tiktok.com/@soldoesthings' },
+      ],
       status: 'active',
     },
     {
@@ -112,6 +128,9 @@ export const profile: ProfileConfig = {
       label: 'Threads',
       handle: '@itsdavidig',
       url: 'https://www.threads.com/@itsdavidig',
+      additionalProfiles: [
+        { handle: '@riletto.app', url: 'https://www.threads.com/@riletto.app' },
+      ],
       status: 'active',
     },
   ],
@@ -119,13 +138,13 @@ export const profile: ProfileConfig = {
     {
       id: 'cursor',
       label: 'Cursor',
-      description: 'Referral: try Cursor with this link',
+      description: 'Try Cursor with my referral',
       url: 'https://cursor.com/referral?code=HFH1ZWWFBDIC',
     },
     {
       id: 'opencode',
       label: 'OpenCode Go',
-      description: 'Referral: try OpenCode Go with this link',
+      description: 'Try OpenCode Go with my referral',
       url: 'https://opencode.ai/go?ref=1268ZV3QHE',
     },
   ],

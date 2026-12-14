@@ -17,7 +17,7 @@ export const projects: Project[] = [
     description:
       'This site is a minimal links page with live Spotify status, Instagram avatar proxy, and social profiles. Open source and deployed on GitHub Pages.',
     githubUrl: 'https://github.com/itsasheruwu/ash',
-    iconSrc: `${import.meta.env.BASE_URL}projects/ash-links.svg`,
+    iconSrc: `${import.meta.env.BASE_URL}favicon.svg`,
     tags: ['React', 'Vite', 'GitHub Pages'],
   },
   {
@@ -43,12 +43,23 @@ export const projects: Project[] = [
   {
     id: 'graft',
     name: 'Graft',
-    tagline: 'Small fixes, grafted onto the web.',
+    tagline: 'Small fixes for Mac, Windows, and the web.',
     description:
       'A Chrome extension for grafting small fixes onto the web: theme sync, element hiding, and YouTube auto-translation, with a clean settings UI and no bloat.',
     githubUrl: 'https://github.com/itsasheruwu/graft',
+    siteUrl: 'https://itsasheruwu.github.io/graft/',
     iconSrc: `${import.meta.env.BASE_URL}projects/graft.png`,
     tags: ['Chrome extension', 'TypeScript', 'React'],
+  },
+  {
+    id: 'riletto',
+    name: 'Riletto',
+    tagline: 'A Bible reader for iPhone.',
+    description:
+      'Find a verse by phrase or reference, then read it in context. Riletto includes six offline translations, a daily verse widget, and story backgrounds for sharing verses.',
+    siteUrl: 'https://riletto.app',
+    iconSrc: `${import.meta.env.BASE_URL}projects/riletto.png`,
+    tags: ['iPhone', 'SwiftUI', 'Widgets'],
   },
   {
     id: 'veo',

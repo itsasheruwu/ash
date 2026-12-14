@@ -46,6 +46,20 @@ describe('Ash social hub', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Ash' })).toBeInTheDocument()
   })
 
+  it('lets visitors pause the scenery and navigate between links and projects', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await flushAsyncUi()
+
+    await user.click(screen.getByRole('button', { name: 'Pause scenery' }))
+    await user.click(screen.getByRole('button', { name: 'Resume scenery' }))
+    expect(screen.getByRole('button', { name: 'Pause scenery' })).toBeInTheDocument()
+    for (const name of ['Projects', 'Back to top']) {
+      const href = screen.getByRole('link', { name }).getAttribute('href')
+      expect(document.querySelector(href!)).toBeInTheDocument()
+    }
+  })
+
   it('shows hero aliases when the trigger is focused and hides on Escape', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -64,10 +78,13 @@ describe('Ash social hub', () => {
     await flushAsyncUi()
 
     const instagram = screen.getByRole('button', { name: /open instagram/i })
-    expect(screen.getByText('@itsdavidig & @calissick')).toBeInTheDocument()
+    expect(within(instagram).getByText('@itsdavidig + 2 more')).toBeInTheDocument()
     await user.click(instagram)
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '@riletto.app' })).toHaveAttribute(
+      'href', 'https://www.instagram.com/riletto.app/',
+    )
     const mainIg = screen.getByRole('link', { name: /^@itsdavidig$/i })
     const altIg = screen.getByRole('link', { name: /^@calissick$/i })
     expect(mainIg).toHaveAttribute('href', 'https://www.instagram.com/itsdavidig/')
@@ -98,17 +115,25 @@ describe('Ash social hub', () => {
     expect(appleMusic).toHaveAttribute('target', '_blank')
     expect(appleMusic).toHaveAttribute('rel', 'noopener noreferrer')
 
-    const youtube = screen.getByRole('link', { name: /open youtube/i })
-    expect(youtube).toHaveAttribute('href', 'https://www.youtube.com/@itsasheruwu')
-    expect(youtube).toHaveAttribute('target', '_blank')
-    expect(youtube).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Open ChatGPT' })).toHaveAttribute(
+      'href', 'https://chatgpt.com/u/itsasheruwu',
+    )
+  })
 
-    const threads = screen.getByRole('link', { name: /open threads/i })
-    expect(threads).toHaveAttribute('href', 'https://www.threads.com/@itsdavidig')
-    expect(threads).toHaveAttribute('target', '_blank')
-    expect(threads).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(screen.getByRole('heading', { level: 3, name: 'Threads' })).toBeInTheDocument()
-    expect(within(threads).getByText('@itsdavidig')).toBeInTheDocument()
+  it.each([
+    ['YouTube', '@itsasheruwu', '@rilettodotapp', 'https://www.youtube.com/'],
+    ['Threads', '@itsdavidig', '@riletto.app', 'https://www.threads.com/'],
+  ])('offers both %s profiles', async (platform, personal, riletto, base) => {
+    const user = userEvent.setup()
+    render(<App />)
+    await flushAsyncUi()
+    await user.click(screen.getByRole('button', { name: `Open ${platform}` }))
+    for (const name of [personal, riletto]) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveAttribute('href', base + name)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
   })
 
   it('has no coming-soon links in profile', async () => {
@@ -120,15 +145,18 @@ describe('Ash social hub', () => {
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument()
   })
 
-  it('renders TikTok in the main links grid with both accounts', async () => {
+  it('renders TikTok in the main links grid with all three accounts', async () => {
     const user = userEvent.setup()
     render(<App />)
     await flushAsyncUi()
     const tiktok = screen.getByRole('button', { name: /open tiktok/i })
-    expect(screen.getByText('@itsash583 & @calissick')).toBeInTheDocument()
+    expect(screen.getByText('@itsash583 + 2 more')).toBeInTheDocument()
     await user.click(tiktok)
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '@soldoesthings' })).toHaveAttribute(
+      'href', 'https://www.tiktok.com/@soldoesthings',
+    )
     const ashTiktok = screen.getByRole('link', { name: /^@itsash583$/i })
     const calTiktok = screen.getByRole('link', { name: /^@calissick$/i })
     expect(ashTiktok).toHaveAttribute('href', 'https://www.tiktok.com/@itsash583')
@@ -197,6 +225,7 @@ describe('Ash social hub', () => {
       'View details for Auto Trade Mod',
       'View details for Crop Photos',
       'View details for Graft',
+      'View details for Riletto',
       'View details for Veo',
       'View details for Vey Link',
       'View details for Video Frame Post Picker',
@@ -210,29 +239,20 @@ describe('Ash social hub', () => {
 
     const trigger = screen.getByRole('button', { name: 'Tools' })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('Codex Pro Lite')).not.toBeInTheDocument()
+    expect(screen.queryByText('ChatGPT Pro 20x')).not.toBeInTheDocument()
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     const projectsSection = screen.getByRole('heading', { level: 2, name: 'Development Projects' }).closest('section')!
     const tools = within(projectsSection)
-    expect(tools.getByText('Codex Pro Lite')).toBeInTheDocument()
-    expect(tools.getByText('Wispr Flow')).toBeInTheDocument()
-    expect(tools.getByText('Free')).toBeInTheDocument()
-    expect(tools.getByText('X Unified Super')).toBeInTheDocument()
-    expect(tools.getByText('Claude Max 5x')).toBeInTheDocument()
-    expect(tools.getAllByText('$100/mo')).toHaveLength(3)
-    expect(tools.queryByText('Cursor Pro')).not.toBeInTheDocument()
-    expect(tools.queryByText('OpenCode Go')).not.toBeInTheDocument()
-    expect(tools.getAllByRole('listitem').slice(-4).map((item) => item.textContent)).toEqual([
+    const list = tools.getByRole('list', { name: 'Development tools' })
+    expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Claude Max 5x$100/mo',
-      'Codex Pro Lite$100/mo',
-      'Wispr FlowFree',
-      'X Unified Super$100/mo',
+      'ChatGPT Pro 20x$200/mo',
     ])
   })
 
-  it('opens a project detail modal with GitHub link', async () => {
+  it('shows Graft’s tagline, landing page and GitHub repository', async () => {
     const user = userEvent.setup()
     render(<App />)
     await flushAsyncUi()
@@ -240,6 +260,11 @@ describe('Ash social hub', () => {
     await user.click(screen.getByRole('button', { name: /view details for graft/i }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Graft' })).toBeInTheDocument()
+    expect(screen.getByText('Small fixes for Mac, Windows, and the web.')).toBeInTheDocument()
+    const site = screen.getByRole('link', { name: /visit site/i })
+    expect(site).toHaveAttribute('href', 'https://itsasheruwu.github.io/graft/')
+    expect(site).toHaveAttribute('target', '_blank')
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer')
 
     const github = screen.getByRole('link', { name: /view on github/i })
     expect(github).toHaveAttribute('href', 'https://github.com/itsasheruwu/graft')
@@ -253,5 +278,21 @@ describe('Ash social hub', () => {
       })
     })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Vey Link', 'https://getveylink.app/'],
+    ['Riletto', 'https://riletto.app'],
+  ])('links to %s and restores focus after Escape', async (project, url) => {
+    const user = userEvent.setup()
+    render(<App />)
+    await flushAsyncUi()
+
+    const trigger = screen.getByRole('button', { name: `View details for ${project}` })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog', { name: project })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Visit site/ })).toHaveAttribute('href', url)
+    await user.keyboard('{Escape}')
+    await vi.waitFor(() => expect(trigger).toHaveFocus())
   })
 })

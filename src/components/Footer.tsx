@@ -1,13 +1,10 @@
-type FooterProps = {
-  displayName: string
-}
+import { FiArrowUp } from 'react-icons/fi'
 
-function Footer({ displayName }: FooterProps) {
+function Footer({ displayName }: { displayName: string }) {
   return (
     <footer className="site-footer">
-      <p className="site-footer__line">
-        &copy; {new Date().getFullYear()} {displayName}
-      </p>
+      <p>&copy; {new Date().getFullYear()} {displayName}</p>
+      <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
     </footer>
   )
 }

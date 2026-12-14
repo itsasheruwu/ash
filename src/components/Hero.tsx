@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FaCircleInfo } from 'react-icons/fa6'
+import { FiInfo } from 'react-icons/fi'
 import {
   getInstagramApiBase,
   getInstagramProxyImageUrl,
@@ -22,6 +22,7 @@ function HeroTitle({
   heading: string
   aliases?: string[]
 }) {
+  const slot = useRef<HTMLDivElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(null)
   const [open, setOpen] = useState(false)
 
@@ -52,19 +53,27 @@ function HeroTitle({
         setOpen(false)
       }
     }
+    const onPointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !slot.current?.contains(event.target)) setOpen(false)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
   }, [open])
 
   const list = aliases?.filter(Boolean) ?? []
   const showTrigger = list.length > 0
 
   return (
-    <h1 className="hero-title">
-      <span className="hero-title__cluster">
-        <span className="hero-title__text">{heading}</span>
+    <div className="hero-title">
+      <div className="hero-title__cluster">
+        <h1>{heading}</h1>
         {showTrigger ? (
-          <span
+          <div
+            ref={slot}
             className="hero-title__alias-slot"
             onMouseEnter={reveal}
             onMouseLeave={scheduleClose}
@@ -74,14 +83,15 @@ function HeroTitle({
               className="hero-title__alias-trigger"
               aria-label="Other names and aliases"
               aria-expanded={open}
-              aria-controls="hero-alias-popover"
+              aria-describedby={open ? 'hero-alias-popover' : undefined}
+              onClick={reveal}
               onFocus={reveal}
               onBlur={scheduleClose}
             >
-              <FaCircleInfo aria-hidden="true" />
+              <FiInfo aria-hidden="true" />
             </button>
             {open ? (
-              <span
+              <div
                 id="hero-alias-popover"
                 role="tooltip"
                 className="hero-title__alias-popover"
@@ -92,12 +102,12 @@ function HeroTitle({
                     <li key={a}>{a}</li>
                   ))}
                 </ul>
-              </span>
+              </div>
             ) : null}
-          </span>
+          </div>
         ) : null}
-      </span>
-    </h1>
+      </div>
+    </div>
   )
 }
 
@@ -297,9 +307,8 @@ function Hero({ profile }: HeroProps) {
         {profile.tagline ? <p className="tagline hero-tagline">{profile.tagline}</p> : null}
         {profile.quote ? (
           <figure className="hero-quote">
-            <span className="hero-quote__rule" aria-hidden="true" />
             <blockquote className="hero-quote__body">
-              <p className="hero-quote__text">{profile.quote}</p>
+              <p className="hero-quote__text">“{profile.quote}”</p>
             </blockquote>
           </figure>
         ) : null}
