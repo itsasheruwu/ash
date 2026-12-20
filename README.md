@@ -104,4 +104,6 @@ Uses `gh-pages` to publish `dist/`.
 
 ### Page views
 
-The Vite server keeps its own total until restart. For production, connect an Upstash Redis database to the ash Vercel project with server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` and `KV_REST_API_TOKEN`). Deploy `api/views.js` at https://ash-chi-nine.vercel.app/api/views before publishing Pages. The counter starts at zero and increments the Redis key `ash:pageviews` on each page load or back-forward cache restore. Visible tabs read the total every 10 seconds. The pill stays hidden until a valid response arrives.
+The Vite server keeps its own total until restart. For production, connect a private Vercel Blob store to the ash project with the default BLOB prefix and server-side read-write access. Redeploy the project on Vercel after changing storage or API code. GitHub Pages publishes only the frontend.
+
+The counter at https://ash-chi-nine.vercel.app/api/views starts at zero and updates `ash/pageviews.txt` on every page load or back-forward cache restore. Visible tabs read the total every 10 seconds. The pill stays hidden until a valid response arrives.
