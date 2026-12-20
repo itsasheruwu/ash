@@ -40,6 +40,55 @@ afterEach(() => {
 })
 
 describe('Ash social hub', () => {
+  it('opens a reflection and expands a citation before offering an external link', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await flushAsyncUi()
+    const href = screen.getByRole('link', { name: 'Reflections' }).getAttribute('href')
+    expect(href).toBe('?reflections')
+    vi.stubGlobal('scrollTo', vi.fn())
+    const pause = screen.getByRole('button', { name: 'Pause scenery' })
+    const originalUrl = window.location.href
+    try {
+      await user.click(screen.getByRole('link', { name: 'Reflections' }))
+      expect(window.location.search).toBe('?reflections')
+      expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+      expect(screen.getByRole('button', { name: 'Pause scenery' })).toBe(pause)
+      await flushAsyncUi()
+      expect(screen.getByRole('heading', { name: 'Reflections' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Back to Ash' })).toHaveAttribute('href', './')
+      const cards = screen.getAllByRole('button', { name: /^Read / })
+      expect(cards.map(card => within(card).getByText(/, 2026$/).textContent)).toEqual([
+        'Dec 10, 2026', 'Dec 3, 2026', 'Nov 26, 2026', 'Nov 13, 2026',
+      ])
+      expect(cards[2]).toHaveAccessibleName(/purgatory/)
+      await user.click(screen.getByRole('button', { name: /Read Why I don’t buy/ }))
+      const reader = screen.getByRole('dialog', { name: /Calvinist/ })
+      expect(within(reader).getByText('Nov 13, 2026')).toBeVisible()
+      expect(screen.queryByRole('link', { name: /open source/i })).toBeNull()
+      const verse = within(reader).getByRole('button', { name: 'James 2:24 · NIV' })
+      await user.click(verse)
+      const source = await screen.findByRole('link', { name: /open source/i })
+      expect(source).toHaveAttribute('href', 'https://www.biblegateway.com/passage/?search=James%202%3A24&version=NIV')
+      expect(source).toHaveAttribute('target', '_blank')
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('link', { name: /open source/i })).toBeNull()
+      expect(reader).toBeVisible()
+      await user.click(within(reader).getByRole('button', { name: 'Westminster Confession 10.4' }))
+      expect(await screen.findByRole('link', { name: /open source/i })).toHaveAttribute(
+        'href', expect.stringContaining('opc.org/wcf.html#'),
+      )
+      await user.keyboard('{Escape}')
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      await user.click(screen.getByRole('link', { name: 'Back to Ash' }))
+      await screen.findByRole('heading', { name: 'Ash' })
+      expect(window.location.href).toBe(originalUrl)
+    } finally {
+      window.history.replaceState(null, '', originalUrl)
+    }
+  })
+
   it('renders the display name', async () => {
     render(<App />)
     await flushAsyncUi()
@@ -86,7 +135,11 @@ describe('Ash social hub', () => {
       'href', 'https://www.instagram.com/riletto.app/',
     )
     const mainIg = screen.getByRole('link', { name: /^@itsdavidig$/i })
-    const altIg = screen.getByRole('link', { name: /^@calissick$/i })
+    const chooser = screen.getByRole('dialog')
+    await user.click(screen.getByRole('button', { name: '@calissick' }))
+    expect(screen.getByRole('dialog')).toBe(chooser)
+    expect(screen.getByText(/it’s nothing personal/i)).toHaveFocus()
+    const altIg = screen.getByRole('link', { name: 'Proceed' })
     expect(mainIg).toHaveAttribute('href', 'https://www.instagram.com/itsdavidig/')
     expect(altIg).toHaveAttribute('href', 'https://www.instagram.com/calissick/')
     expect(mainIg).toHaveAttribute('target', '_blank')
@@ -158,13 +211,21 @@ describe('Ash social hub', () => {
       'href', 'https://www.tiktok.com/@soldoesthings',
     )
     const ashTiktok = screen.getByRole('link', { name: /^@itsash583$/i })
-    const calTiktok = screen.getByRole('link', { name: /^@calissick$/i })
+    const chooser = screen.getByRole('dialog')
+    await user.click(screen.getByRole('button', { name: '@calissick' }))
+    expect(screen.getByRole('dialog')).toBe(chooser)
+    expect(screen.getByText(/it’s nothing personal/i)).toHaveFocus()
+    const calTiktok = screen.getByRole('link', { name: 'Proceed' })
     expect(ashTiktok).toHaveAttribute('href', 'https://www.tiktok.com/@itsash583')
     expect(calTiktok).toHaveAttribute('href', 'https://www.tiktok.com/@calissick')
     expect(ashTiktok).toHaveAttribute('target', '_blank')
     expect(calTiktok).toHaveAttribute('target', '_blank')
     expect(ashTiktok).toHaveAttribute('rel', 'noopener noreferrer')
     expect(calTiktok).toHaveAttribute('rel', 'noopener noreferrer')
+    await user.click(screen.getByRole('button', { name: 'Go back' }))
+    expect(screen.getByRole('dialog')).toBe(chooser)
+    expect(screen.getByRole('button', { name: '@calissick' })).toHaveFocus()
+    expect(screen.queryByRole('link', { name: 'Proceed' })).toBeNull()
   })
 
   it('renders the Cursor referral in the More section when expanded', async () => {
@@ -195,11 +256,33 @@ describe('Ash social hub', () => {
     expect(screen.queryByText(/^x$/i)).not.toBeInTheDocument()
   })
 
-  it('renders a contact mailto button with the exact email', async () => {
+  it('offers copy and mail app actions only after opening Email me', async () => {
+    const user = userEvent.setup()
     render(<App />)
     await flushAsyncUi()
-    const contact = screen.getByRole('link', { name: /email me/i })
-    expect(contact).toHaveAttribute('href', 'mailto:s956t2hpg9@privaterelay.appleid.com')
+    const trigger = screen.getByRole('button', { name: 'Email me' })
+    expect(screen.queryByRole('link', { name: 'Open in mail app' })).toBeNull()
+    await user.click(trigger)
+    const email = 'david_priority_mail@icloud.com'
+    const popup = await screen.findByRole('dialog', { name: email })
+    expect(within(popup).getByRole('link', { name: 'Open in mail app' })).toHaveAttribute('href', `mailto:${email}`)
+    await user.click(within(popup).getByRole('button', { name: 'Copy email' }))
+    expect(await navigator.clipboard.readText()).toBe(email)
+    expect(within(popup).getByText('Copied!')).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await user.click(trigger)
+    const retry = await screen.findByRole('button', { name: 'Copy email' })
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Denied'))
+    try {
+      await user.click(retry)
+      expect(await screen.findByText(/Couldn’t copy/)).toBeVisible()
+      expect(screen.getByText(email)).toBeVisible()
+    } finally {
+      write.mockRestore()
+    }
+    await user.click(document.body)
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('renders the developer projects section', async () => {

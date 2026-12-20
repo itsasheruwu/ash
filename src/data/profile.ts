@@ -5,7 +5,7 @@ export type SocialLink = {
   label: string
   handle?: string
   url?: string
-  additionalProfiles?: { handle: string; url: string }[]
+  additionalProfiles?: { handle: string; url: string; isCal?: boolean }[]
   status: SocialLinkStatus
   primary?: boolean
 }
@@ -61,7 +61,7 @@ export const profile: ProfileConfig = {
   // Override here only if the avatar API lives on a different host than that default / Spotify.
   tagline: 'Most active on Instagram.',
   quote: 'If I only knew then, what I know now',
-  email: 's956t2hpg9@privaterelay.appleid.com',
+  email: 'david_priority_mail@icloud.com',
   links: [
     {
       id: 'instagram',
@@ -69,7 +69,7 @@ export const profile: ProfileConfig = {
       handle: '@itsdavidig',
       url: 'https://www.instagram.com/itsdavidig/',
       additionalProfiles: [
-        { handle: '@calissick', url: 'https://www.instagram.com/calissick/' },
+        { handle: '@calissick', isCal: true, url: 'https://www.instagram.com/calissick/' },
         { handle: '@riletto.app', url: 'https://www.instagram.com/riletto.app/' },
       ],
       status: 'active',
@@ -118,7 +118,7 @@ export const profile: ProfileConfig = {
       handle: '@itsash583',
       url: 'https://www.tiktok.com/@itsash583',
       additionalProfiles: [
-        { handle: '@calissick', url: 'https://www.tiktok.com/@calissick' },
+        { handle: '@calissick', isCal: true, url: 'https://www.tiktok.com/@calissick' },
         { handle: '@soldoesthings', url: 'https://www.tiktok.com/@soldoesthings' },
       ],
       status: 'active',

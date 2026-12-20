@@ -1558,6 +1558,12 @@ a.extras-row:hover .extras-row__icon {
   display: block;
 }
 
+.projects-grid__avatar-img.veo-avatar {
+  /* Crop the transparent macOS icon margin inside the circular button. */
+  scale: 1.15;
+  background: #10151e;
+}
+
 .projects-grid__avatar-img.logo-on-circle,
 .project-modal__icon.logo-on-circle {
   box-sizing: border-box;

@@ -101,3 +101,7 @@ Uses `gh-pages` to publish `dist/`.
 | `npm run spotify:callback` | Local OAuth redirect listener |
 | `npm run spotify:local-api` | Local Spotify status API |
 | `npm run instagram:local-api` | Local Instagram avatar proxy |
+
+### Page views
+
+The Vite server keeps its own total until restart. For production, connect an Upstash Redis database to the ash Vercel project with server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` and `KV_REST_API_TOKEN`). Deploy `api/views.js` at https://ash-chi-nine.vercel.app/api/views before publishing Pages. The counter starts at zero and increments the Redis key `ash:pageviews` on each page load or back-forward cache restore. Visible tabs read the total every 10 seconds. The pill stays hidden until a valid response arrives.

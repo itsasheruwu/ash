@@ -98,6 +98,7 @@ function ProjectsSection() {
                       className={cn(
                         'projects-grid__avatar-img',
                         project.id === 'vey-link' && 'logo-on-circle',
+                        project.id === 'veo' && 'veo-avatar',
                       )}
                       src={project.iconSrc}
                       alt=""

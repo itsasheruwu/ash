@@ -56,9 +56,23 @@ function wrapVercelResponse(res: ServerResponse) {
  * handles `/api/spotify` and `/api/instagram-avatar` same-origin.
  */
 export function localApiMiddleware(): Connect.NextHandleFunction {
+  // Keep preview traffic separate from the public total.
+  let views = 0
   return (req, res, next) => {
     const path = (req.url ?? '').split('?')[0] ?? ''
 
+    if (path === '/api/views') {
+      res.setHeader('Cache-Control', 'no-store')
+      if (req.method !== 'GET' && req.method !== 'POST') {
+        res.statusCode = 405
+        res.end()
+        return
+      }
+      if (req.method === 'POST') views++
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ views }))
+      return
+    }
     if (path === '/api/spotify') {
       loadSpotifyServerEnv()
       void spotifyHandler(req as IncomingMessage, wrapVercelResponse(res as ServerResponse))

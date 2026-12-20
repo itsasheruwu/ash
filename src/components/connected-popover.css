@@ -1,0 +1,42 @@
+.connected-popover {
+  /* Base UI places this origin at the pill edge, including when shifted on mobile. */
+  transform-origin: var(--transform-origin);
+  transition: transform 310ms cubic-bezier(.22, .9, .28, 1.08), background-color 190ms ease-out;
+}
+.connected-popover > :not(.popover-bridge) {
+  transition: opacity 135ms ease-out 65ms;
+}
+.popover-bridge {
+  width: 48px;
+  height: 11px;
+  bottom: -10px;
+  pointer-events: none;
+  background: linear-gradient(var(--surface) 10%, var(--chip) 88%);
+  /* Flared ends overlap both surfaces so rounding can't open a seam. */
+  clip-path: path("M0 0 H48 C28 2 28 9 48 11 H0 C20 9 20 2 0 0Z");
+}
+.connected-popover:is([data-starting-style], [data-ending-style]) {
+  transform: scale(.32, 0);
+  background-color: var(--chip);
+}
+.connected-popover:is([data-starting-style], [data-ending-style]) > :not(.popover-bridge) {
+  opacity: 0;
+  transition: opacity 70ms ease-in;
+}
+.connected-popover[data-ending-style] {
+  transition: transform 220ms cubic-bezier(.55, 0, .8, .45), background-color 150ms ease-in 65ms;
+}
+
+.popover-bridge[data-side="bottom"] {
+  bottom: auto;
+  top: -10px;
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connected-popover, .connected-popover[data-ending-style],
+  .connected-popover > :not(.popover-bridge),
+  .connected-popover:is([data-starting-style], [data-ending-style]) > :not(.popover-bridge) {
+    transition: none;
+  }
+}

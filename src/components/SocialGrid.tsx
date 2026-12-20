@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   FaDiscord,
   FaInstagram,
@@ -36,6 +37,74 @@ const iconMap: Record<SocialLink['id'], IconType> = {
   youtube: FaYoutube,
   tiktok: FaTiktok,
   threads: FaThreads,
+}
+
+type ProfileChoice = { handle?: string; url: string; isCal?: boolean }
+
+function ProfileChooser({ link, Icon, profiles }: {
+  link: SocialLink
+  Icon: IconType
+  profiles: ProfileChoice[]
+}) {
+  const [selected, setSelected] = useState<ProfileChoice | null>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const notice = useRef<HTMLParagraphElement>(null)
+  const Prompt = selected ? 'p' : DialogDescription
+  const Notice = selected ? DialogDescription : 'p'
+  const option = cn(buttonVariants({ variant: 'outline' }), 'profile-option')
+
+  useLayoutEffect(() => {
+    if (selected) notice.current?.focus()
+    else trigger.current?.focus()
+  }, [selected])
+
+  return (
+    <>
+      <DialogHeader>
+        <span className={`card-icon card-icon--${link.id}`} aria-hidden="true">
+          <Icon />
+        </span>
+        <DialogTitle>{selected?.handle ?? link.label}</DialogTitle>
+      </DialogHeader>
+      <div className="profile-steps">
+        <div className="profile-step" inert={!!selected} aria-hidden={!!selected}>
+          <Prompt>Which profile would you like to open?</Prompt>
+          {profiles.map(profile => profile.isCal ? (
+            <button
+              type="button"
+              key={profile.url}
+              className={option}
+              onClick={event => {
+                trigger.current = event.currentTarget
+                setSelected(profile)
+              }}
+            >
+              {profile.handle}
+              <FiChevronRight aria-hidden="true" />
+            </button>
+          ) : (
+            <a key={profile.url} className={option} href={profile.url} target="_blank" rel="noopener noreferrer">
+              {profile.handle}
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+        {profiles.some(profile => profile.isCal) && (
+          <div className="profile-step profile-notice" inert={!selected} aria-hidden={!selected}>
+            <Notice ref={notice} tabIndex={-1}>
+              If you’re blocked on this account, it’s nothing personal! I just don’t want it getting recommended to people I know :)
+            </Notice>
+            <button type="button" className={option} onClick={() => setSelected(null)}>
+              Go back
+            </button>
+            <a className={cn(buttonVariants(), 'profile-option')} href={selected?.url} target="_blank" rel="noopener noreferrer">
+              Proceed <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        )}
+      </div>
+    </>
+  )
 }
 
 function SocialGrid({ links }: SocialGridProps) {
@@ -101,25 +170,7 @@ function SocialGrid({ links }: SocialGridProps) {
                 </span>
               </DialogTrigger>
               <DialogContent className="profile-dialog">
-                <DialogHeader>
-                  <span className={`card-icon card-icon--${link.id}`} aria-hidden="true">
-                    <Icon />
-                  </span>
-                  <DialogTitle>{link.label}</DialogTitle>
-                  <DialogDescription>Which profile would you like to open?</DialogDescription>
-                </DialogHeader>
-                {profiles.map(({ handle, url }) => (
-                  <a
-                    key={url}
-                    className={cn(buttonVariants({ variant: 'outline' }), 'profile-option')}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {handle}
-                    <FiArrowUpRight aria-hidden="true" />
-                  </a>
-                ))}
+                <ProfileChooser link={link} Icon={Icon} profiles={profiles} />
               </DialogContent>
             </Dialog>
           )

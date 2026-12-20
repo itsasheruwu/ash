@@ -11,7 +11,6 @@
 .skyline__view {
   height: max(108%, 47vw);
   position: relative;
-  transform: translateY(calc(-7% * var(--night)));
 }
 
 .skyline img {
@@ -84,17 +83,45 @@
   z-index: 10;
 }
 
+.view-counter,
 .scene-actions button {
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 1px solid var(--border-strong);
-  width: 2.75rem;
   height: 2.75rem;
   font-size: 1.125rem;
   color: var(--text);
   background-color: rgb(11 15 41 / 66%);
   backdrop-filter: blur(14px);
+}
+
+.view-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-counter svg { font-size: 1.125rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .skyline[data-paused="false"] + .scene-actions .view-counter > span:first-of-type {
+    animation: view-rise 320ms ease-out;
+  }
+}
+
+@keyframes view-rise {
+  from { opacity: 0; transform: translateY(75%); }
+}
+
+.scene-actions button {
+  width: 2.75rem;
   cursor: pointer;
   transition: background-color 150ms ease-out;
 }
@@ -120,7 +147,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scene-actions .motion-toggle { display: none; }
-  .skyline__view { transform: none; }
 }
 
 @media (max-aspect-ratio: 11/10) {
@@ -143,7 +169,7 @@
     width: max(100%, 42rem);
     left: 90%;
     translate: -90% 0;
-    margin-top: 1.5rem;
+
     mask-image: linear-gradient(transparent, black 9% 80%, transparent);
   }
 
@@ -245,4 +271,95 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rooftop-cat svg { animation-duration: 1.3s !important; }
+}
+
+/* Only the landscape travels. The text clears before the camera passes
+   the rooftop, then comes back into focus at the destination. */
+.app-shell {
+  overflow-x: clip;
+  --pan: var(--camera-time) cubic-bezier(0.48, 0, 0.28, 1);
+}
+
+.scene-page.notebook { position: relative; }
+
+.scene-page[inert] {
+  position: fixed;
+  inset-inline: 0;
+  opacity: 0;
+}
+
+.skyline__camera, .skyline__panorama {
+  position: absolute;
+  inset: 0;
+}
+
+/* Match the roof heights once, then pan and zoom the whole landscape
+   around the join. Vertical scroll moves that same camera down the hill. */
+.skyline__panorama {
+  transform-origin: 93% top;
+  translate: 0 calc(var(--top-edge, 0px) + var(--roof-rise, 0px) * var(--night));
+}
+
+@media (max-width: 40rem) {
+  .skyline__panorama { --top-edge: 1.5rem; }
+}
+
+.skyline__balcony {
+  position: absolute;
+  left: 93%;
+  top: 0;
+  width: max(107%, 201vh);
+  height: max(134%, 71.333vw);
+  transform-origin: left top;
+  scale: calc(1 / var(--roof-zoom, 1));
+  mask-image: linear-gradient(to right, transparent, black 7vw);
+  opacity: 0;
+}
+
+[data-reading="true"] .skyline__panorama {
+  translate: calc(-1 * var(--travel, 100vw)) calc(var(--street-rise, 0px) * var(--night));
+  scale: var(--roof-zoom, 1);
+}
+
+[data-reading="true"] .skyline__balcony { opacity: 1; }
+
+[data-visited="true"] .home-page :is(.hero, .social-card, .profile-actions) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell[data-traveling="true"][data-paused="false"] {
+    .scene-page[inert] { transition: opacity 260ms ease-in-out; }
+    .scene-page:not([inert]) {
+      transition: opacity 420ms ease-out calc(var(--camera-time) * 0.72);
+      animation: focus-page var(--camera-time) both;
+    }
+
+    .skyline__camera { animation: follow-roof var(--camera-time) both; }
+
+    @media (max-aspect-ratio: 11/10) {
+      --pan: calc(var(--camera-time) - 270ms) cubic-bezier(0.42, 0, 0.32, 1);
+      &[data-reading="true"] .skyline__panorama { transition-delay: 270ms, 0ms; }
+    }
+    .skyline__panorama {
+      transition: translate var(--pan), scale 480ms ease-in-out;
+    }
+    .skyline__balcony { transition: opacity 140ms ease; }
+    .skyline img + img { transition: opacity var(--pan); }
+
+    &[data-reading="false"] {
+      .skyline__panorama { transition-delay: 0ms, calc(var(--camera-time) - 480ms); }
+      .skyline__balcony { transition-delay: calc(var(--camera-time) * 0.89); }
+    }
+  }
+
+  @keyframes follow-roof {
+    0%, 100% { transform: none; animation-timing-function: ease-in-out; }
+    48% { transform: scale(1.13) translateY(-3%); animation-timing-function: ease-in-out; }
+  }
+
+  @keyframes focus-page {
+    0%, 64% { pointer-events: none; }
+    65%, 100% { pointer-events: auto; }
+  }
 }
