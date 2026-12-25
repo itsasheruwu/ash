@@ -1,7 +1,7 @@
 export type SocialLinkStatus = 'active' | 'coming_soon'
 
 export type SocialLink = {
-  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok' | 'threads' | 'chatgpt' | 'claude'
+  id: 'instagram' | 'spotify' | 'discord' | 'apple_music' | 'youtube' | 'tiktok' | 'threads' | 'chatgpt' | 'claude' | 'github'
   label: string
   handle?: string
   url?: string
@@ -93,6 +93,13 @@ export const profile: ProfileConfig = {
       label: 'Claude',
       handle: '@itsasher',
       url: 'https://claude.ai/u/itsasher',
+      status: 'active',
+    },
+    {
+      id: 'github',
+      label: 'GitHub',
+      handle: '@itsasheruwu',
+      url: 'https://github.com/itsasheruwu',
       status: 'active',
     },
     {

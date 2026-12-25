@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   FaDiscord,
+  FaGithub,
   FaInstagram,
   FaSpotify,
   FaThreads,
@@ -32,6 +33,7 @@ const iconMap: Record<SocialLink['id'], IconType> = {
   instagram: FaInstagram,
   chatgpt: SiOpenai,
   claude: SiClaude,
+  github: FaGithub,
   spotify: FaSpotify,
   discord: FaDiscord,
   apple_music: SiApplemusic,

@@ -174,6 +174,7 @@
 .card-icon--chatgpt { background: #fff; color: #111; font-size: 1.625rem; }
 .card-icon--claude { background: #d97757; color: #fff; font-size: 1.625rem; }
 .card-icon--discord { background: #5865f2; }
+.card-icon--github { background: #24292f; font-size: 1.625rem; }
 
 .card-icon--instagram {
   background: radial-gradient(circle at 25% 105%, #ffdc77 5%, #fc6832 30%, #e32978 55%, #893bda 84%, #5458d0);
