@@ -35,11 +35,12 @@ function Paragraph({ block }: { block: Block }) {
 
 function Scrap({ page }: { page: Page }) {
   const reader = useRef<HTMLElement>(null)
-  const { title, paper, excerpt, date } = page
+  const { title, paper, excerpt, date, byline } = page
+  const credit = <><span>{date}</span>{byline && <> · <span>{byline}</span></>}</>
   return (
     <Dialog>
-      <DialogTrigger className={`scrap scrap-${paper}`} aria-label={`Read ${title}`}>
-        <span className="scrap-date">{date}</span>
+      <DialogTrigger className={`scrap scrap-${paper}`} aria-label={byline ? `Read ${title} by ${byline}` : `Read ${title}`}>
+        <span className="scrap-date">{credit}</span>
         <span className="scrap-title">{title}</span>
         <span className="scrap-copy">{excerpt}</span>
         <ReflectionArt paper={paper} />
@@ -49,7 +50,7 @@ function Scrap({ page }: { page: Page }) {
         <article ref={reader} className="reader-scroll" tabIndex={0} aria-label={title}>
           <header>
             <ReflectionArt paper={paper} />
-            <DialogDescription>{date}</DialogDescription>
+            <DialogDescription>{credit}</DialogDescription>
             <DialogTitle>{title}</DialogTitle>
           </header>
           {page.blocks.map((block, i) => <Paragraph key={i} block={block} />)}
