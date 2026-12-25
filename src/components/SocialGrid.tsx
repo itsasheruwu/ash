@@ -9,7 +9,7 @@ import {
   FaYoutube,
 } from 'react-icons/fa6'
 import { FiArrowUpRight, FiChevronRight } from 'react-icons/fi'
-import { SiApplemusic, SiOpenai } from 'react-icons/si'
+import { SiApplemusic, SiClaude, SiOpenai } from 'react-icons/si'
 import type { IconType } from 'react-icons'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -31,6 +31,7 @@ type SocialGridProps = {
 const iconMap: Record<SocialLink['id'], IconType> = {
   instagram: FaInstagram,
   chatgpt: SiOpenai,
+  claude: SiClaude,
   spotify: FaSpotify,
   discord: FaDiscord,
   apple_music: SiApplemusic,

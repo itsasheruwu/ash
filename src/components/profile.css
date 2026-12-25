@@ -172,6 +172,7 @@
 }
 
 .card-icon--chatgpt { background: #fff; color: #111; font-size: 1.625rem; }
+.card-icon--claude { background: #d97757; color: #fff; font-size: 1.625rem; }
 .card-icon--discord { background: #5865f2; }
 
 .card-icon--instagram {

@@ -171,6 +171,9 @@ describe('Ash social hub', () => {
     expect(screen.getByRole('link', { name: 'Open ChatGPT' })).toHaveAttribute(
       'href', 'https://chatgpt.com/u/itsasheruwu',
     )
+    expect(screen.getByRole('link', { name: 'Open Claude' })).toHaveAttribute(
+      'href', 'https://claude.ai/u/itsasher',
+    )
   })
 
   it.each([
