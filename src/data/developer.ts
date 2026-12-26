@@ -17,6 +17,17 @@ export const codingLanguages = [
   'Java',
   'Swift',
   'Python',
+  'Rust',
+  'C#',
+  'C',
+  'HTML',
+  'CSS',
+  'Shell',
+  'PowerShell',
+  'GLSL',
+  'Metal',
+  'Rhai',
+  'Dockerfile',
 ] as const
 
 export const devTools: DevTool[] = [

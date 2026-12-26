@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { profile } from './data/profile'
+import { codingLanguages } from './data/developer'
 
 vi.mock('@/lib/extractVibrantColorsFromImageUrl', async (importOriginal) => {
   const m = await importOriginal<typeof import('./lib/extractVibrantColorsFromImageUrl')>()
@@ -25,11 +26,13 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(
-      (): Promise<Response> =>
+      (url: string): Promise<Response> =>
         Promise.resolve({
           ok: true,
           headers: new Headers({ 'content-type': 'application/json' }),
-          json: () => Promise.resolve({ ok: true, state: 'idle' as const, track: null }),
+          json: () => Promise.resolve(url === '/api/reflection-views' ? { predestination: 0 }
+            : url === '/api/reflection-views?id=predestination' ? { predestination: 1 }
+            : { ok: true, state: 'idle' as const, track: null }),
         } as Response),
     ) as unknown as typeof fetch,
   )
@@ -61,9 +64,11 @@ describe('Ash social hub', () => {
       expect(cards.map(card => within(card).getByText(/, 2026$/).textContent)).toEqual([
         'Dec 10, 2026', 'Dec 3, 2026', 'Nov 26, 2026', 'Nov 13, 2026',
       ])
+      expect(cards[3]).toHaveAccessibleDescription('0 views')
       expect(cards[2]).toHaveAccessibleName(/purgatory/)
       await user.click(screen.getByRole('button', { name: /Read Why I don’t buy/ }))
       const reader = screen.getByRole('dialog', { name: /Calvinist/ })
+      expect(await within(reader).findByText(/1 view$/)).toBeVisible()
       expect(within(reader).getByText('Nov 13, 2026')).toBeVisible()
       expect(screen.queryByRole('link', { name: /open source/i })).toBeNull()
       const verse = within(reader).getByRole('button', { name: 'James 2:24 · NIV' })
@@ -81,9 +86,15 @@ describe('Ash social hub', () => {
       await user.keyboard('{Escape}')
       await user.keyboard('{Escape}')
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(cards[3]).toHaveAccessibleDescription('1 view')
+      expect(vi.mocked(fetch).mock.calls.filter(([url, options]) =>
+        String(url).startsWith('/api/reflection-views') && options?.method === 'POST')).toHaveLength(1)
       await user.click(screen.getByRole('link', { name: 'Back to Ash' }))
       await screen.findByRole('heading', { name: 'Ash' })
       expect(window.location.href).toBe(originalUrl)
+      const visits = vi.mocked(fetch).mock.calls.filter(([url, options]) =>
+        url === '/api/views' && options?.method === 'POST')
+      expect(visits).toHaveLength(1)
     } finally {
       window.history.replaceState(null, '', originalUrl)
     }
@@ -117,6 +128,8 @@ describe('Ash social hub', () => {
     fireEvent.focus(trigger)
     expect(screen.getByText('Aliases')).toBeInTheDocument()
     expect(screen.getByText('cal')).toBeInTheDocument()
+    expect(screen.getByText('Calico')).toBeInTheDocument()
+    expect(screen.getByText('Sol')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(screen.queryByText('Aliases')).not.toBeInTheDocument()
   })
@@ -296,7 +309,9 @@ describe('Ash social hub', () => {
     await flushAsyncUi()
     expect(screen.getByRole('heading', { level: 2, name: 'Development Projects' })).toBeInTheDocument()
     expect(screen.getByText("Projects I've shipped and maintain.")).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: 'Programming languages' })).toHaveTextContent('TypeScript')
+    const languages = screen.getByRole('list', { name: 'Programming languages' })
+    expect(within(languages).getAllByRole('listitem').map(item => item.textContent))
+      .toEqual([...new Set(codingLanguages)])
     expect(screen.getByRole('button', { name: /view details for veo/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /view details for crop photos/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /view details for graft/i })).toBeInTheDocument()

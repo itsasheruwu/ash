@@ -24,9 +24,13 @@
   opacity: var(--night);
 }
 
-.skyline::after {
-  content: '';
-  position: absolute;
+/* Keep the vignette on its own viewport layer so Safari doesn't repaint it
+   with the scrolling panorama or the animated rooftop. */
+.skyline-shade {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
   inset: 0;
   background:
     radial-gradient(ellipse 39% 68% at 50% 44%, rgb(8 11 38 / 52%), transparent),
@@ -70,6 +74,8 @@
   .meteor { animation: meteor 10s -6s linear infinite; }
 }
 
+/* The rooftop is offscreen once the camera settles on Reflections. */
+[data-reading="true"][data-traveling="false"] .skyline__view i,
 .skyline[data-paused="true"] i {
   animation-play-state: paused;
 }
@@ -173,7 +179,7 @@
     mask-image: linear-gradient(transparent, black 9% 80%, transparent);
   }
 
-  .skyline::after {
+  .skyline-shade {
     background: radial-gradient(ellipse 51% 12rem at 50% 11rem, rgb(7 11 36 / 76%), transparent);
   }
 }

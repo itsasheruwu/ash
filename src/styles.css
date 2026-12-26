@@ -163,6 +163,12 @@ button:focus-visible {
   box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--brand);
 }
 
+/* Navigation transfers focus to the return link as the camera moves. */
+a:is(.reflections-link, .notebook-home):focus-visible {
+  box-shadow: none;
+  background-color: #353955;
+}
+
 .app-shell {
   isolation: isolate;
 }

@@ -1,3 +1,4 @@
+import { profile } from '../data/profile'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { FaSpotify } from 'react-icons/fa6'
 import { FiChevronDown } from 'react-icons/fi'
@@ -13,7 +14,7 @@ import { cn } from '@/lib/utils'
 const POLL_MS = 5_000
 const TRANSITION_POLL_MS = 1_500
 const TRANSITION_WINDOW_MS = 12_000
-const DEFAULT_SPOTIFY_STATUS_URL = 'https://ash-chi-nine.vercel.app/api/spotify'
+const DEFAULT_SPOTIFY_STATUS_URL = import.meta.env.DEV ? '/api/spotify' : 'https://ash-chi-nine.vercel.app/api/spotify'
 
 function formatDuration(ms: number | null | undefined) {
   if (ms == null || ms <= 0) return null
@@ -89,7 +90,7 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
 
   const fetchStatus = useCallback(
     async (signal: AbortSignal) => {
-      if (!endpoint) return
+      if (!endpoint || document.hidden) return
       const gen = ++fetchGenRef.current
 
       try {
@@ -131,10 +132,11 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
 
     const ac = new AbortController()
     void fetchStatus(ac.signal)
-    const id = window.setInterval(() => {
-      void fetchStatus(ac.signal)
-    }, POLL_MS)
+    const refresh = () => void fetchStatus(ac.signal)
+    document.addEventListener('visibilitychange', refresh)
+    const id = window.setInterval(refresh, POLL_MS)
     return () => {
+      document.removeEventListener('visibilitychange', refresh)
       ac.abort()
       window.clearInterval(id)
     }
@@ -264,26 +266,18 @@ function SpotifyStatusPill({ className }: SpotifyStatusPillProps) {
     )
   }
 
-  if (!data.ok) {
+  if (!data.ok || !data.track) {
+    const spotify = profile.links.find(link => link.id === 'spotify')
     return wrapOuter(
-      <div className="spotify-status-pill spotify-status-pill--error" role="status">
+      <a className="spotify-status-pill spotify-status-pill--idle" href={spotify?.url}
+        target="_blank" rel="noreferrer" aria-label="Open Ash on Spotify">
         <FaSpotify className="spotify-status-pill__brand" aria-hidden="true" />
-        <span className="spotify-status-pill__text">Spotify unavailable</span>
-      </div>,
+        <span className="spotify-status-pill__text">Ash on Spotify</span>
+      </a>,
     )
   }
 
   const { state, track } = data
-
-  if (!track) {
-    return wrapOuter(
-      <div className="spotify-status-pill spotify-status-pill--idle" role="status">
-        <FaSpotify className="spotify-status-pill__brand" aria-hidden="true" />
-        <span className="spotify-status-pill__text">Last played unavailable</span>
-      </div>,
-    )
-  }
-
   const trackTitle = displayTrackTitle(track.name)
 
   const status = state === 'playing' ? 'Now playing' : state === 'paused' ? 'Paused' : 'Last played'

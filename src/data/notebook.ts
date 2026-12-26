@@ -2,6 +2,7 @@ export type Citation = { kind: 'scripture' | 'writing' | 'art' | 'music'; label:
 export type Block = string | (string | Citation)[] | { heading: string } | { verse: Citation; quote: string }
 
 export type Page = {
+  id: string
   paper: 'lined' | 'lilac' | 'night' | 'grid'
   title: string
   date: string
@@ -59,6 +60,7 @@ const works = {
 
 export const notebook: Page[] = [
   {
+    id: 'gothic-style',
     paper: 'night',
     date: 'Dec 10, 2026',
     title: "Why Gothic Style Can Be Biblical",
@@ -87,6 +89,7 @@ export const notebook: Page[] = [
     ],
   },
   {
+    id: 'hypocrisy',
     paper: 'lilac',
     date: 'Dec 3, 2026',
     byline: 'Ghost & Calico',
@@ -128,6 +131,7 @@ export const notebook: Page[] = [
     ],
   },
   {
+    id: 'purgatory',
     paper: 'lined',
     date: 'Nov 26, 2026',
     title: "Why I’m not completely convinced about purgatory",
@@ -154,6 +158,7 @@ export const notebook: Page[] = [
     ],
   },
   {
+    id: 'predestination',
     paper: 'grid',
     date: 'Nov 13, 2026',
     title: "Why I don’t buy the Calvinist view of predestination",

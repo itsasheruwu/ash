@@ -40,12 +40,7 @@ Runs `build`, `test`, then `lint`.
 
 ### Optional live data locally
 
-Spotify and Instagram avatar need backend URLs at build time (`VITE_*` vars). Without them, the pill shows a fallback state and the hero may use a static avatar.
-
-| Variable | Purpose |
-| --- | --- |
-| `VITE_SPOTIFY_STATUS_URL` | JSON endpoint for now playing / last played |
-| `VITE_INSTAGRAM_AVATAR_URL` | Instagram avatar proxy (e.g. `/api/instagram-avatar?username=…`) |
+Vite serves local API routes. The hero refreshes the TikTok avatar and falls back to the bundled photo. GitHub Pages uses the public avatar endpoint on calicoism.dev. Set `VITE_SPOTIFY_STATUS_URL` to override the Spotify endpoint.
 
 See [SPOTIFY_SETUP.md](./SPOTIFY_SETUP.md) for the full Spotify flow (`npm run setup:spotify`, local API scripts).
 
@@ -104,6 +99,6 @@ Uses `gh-pages` to publish `dist/`.
 
 ### Page views
 
-The Vite server keeps its own total until restart. For production, connect a private Vercel Blob store to the ash project with the default BLOB prefix and server-side read-write access. Redeploy the project on Vercel after changing storage or API code. GitHub Pages publishes only the frontend.
+Vite keeps page and reflection counts in memory until restart. GitHub Pages shares the ChatGPT Site’s counters at https://calicoism.dev/api/views and https://calicoism.dev/api/reflection-views. The Site Worker allows requests from https://itsasheruwu.github.io and stores totals in D1. Visible tabs receive live page totals over EventSource. The previous Vercel Blob counter remains independent.
 
-The counter at https://ash-chi-nine.vercel.app/api/views starts at zero and updates `ash/pageviews.txt` on every page load or back-forward cache restore. Visible tabs read the total every 10 seconds. The pill stays hidden until a valid response arrives.
+GitHub Actions deploys only GitHub Pages. Publish changes to the ChatGPT Site separately.

@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { siteApi } from '../lib/siteApi'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FiInfo } from 'react-icons/fi'
-import {
-  getInstagramApiBase,
-  getInstagramProxyImageUrl,
-} from '@/lib/instagramAvatarApi'
-import { instagramUsernameFromProfile, type ProfileConfig } from '../data/profile'
+import type { ProfileConfig } from '../data/profile'
 
 type HeroProps = {
   profile: ProfileConfig
@@ -111,197 +108,32 @@ function HeroTitle({
   )
 }
 
-type LiveAvatarLayerProps = {
-  src: string
-  alt: string
-  /** When true, live image is decorative over an already-labeled static base. */
-  decorative: boolean
-  onError: () => void
-  onReady: () => void
-}
-
-/**
- * Remount via `key` when `src` changes so `ready` resets without an effect.
- * Soft-fades in once the live image loads successfully.
- */
-function LiveAvatarLayer({
-  src,
-  alt,
-  decorative,
-  onError,
-  onReady,
-}: LiveAvatarLayerProps) {
+function HeroAvatar({profile}: HeroProps) {
   const [ready, setReady] = useState(false)
-
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) setRevision(Date.now())
+    }
+    const timer = window.setInterval(refresh, 15 * 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
   return (
-    <img
-      className={`avatar__img avatar__img--live${ready ? ' is-ready' : ''}`}
-      src={src}
-      alt={decorative ? '' : alt}
-      aria-hidden={decorative ? true : undefined}
-      width={320}
-      height={320}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onLoad={() => {
-        setReady(true)
-        onReady()
-      }}
-      onError={onError}
-    />
-  )
-}
-
-type HeroAvatarImageProps = {
-  displayName: string
-  igProxyUrl: string | null
-  /** From GET /api/instagram-avatar?username=… (JSON) when ?format=image fails. */
-  cdnFromJson: string | null
-  staticResolved: string | null
-}
-
-/**
- * Display static local avatar first (no initials flash), then soft-crossfade to a
- * live proxy/CDN image when it loads. Fallback probe order remains proxy → CDN;
- * static stays as the visible base if live sources fail.
- */
-function HeroAvatarImage({
-  displayName,
-  igProxyUrl,
-  cdnFromJson,
-  staticResolved,
-}: HeroAvatarImageProps) {
-  const liveChain = useMemo(
-    () =>
-      [igProxyUrl, cdnFromJson]
-        .filter((v): v is string => Boolean(v))
-        .filter((v, i, a) => a.indexOf(v) === i)
-        .filter((v) => v !== staticResolved),
-    [igProxyUrl, cdnFromJson, staticResolved],
-  )
-
-  const [errIdx, setErrIdx] = useState(0)
-  /** Only treat live as ready when it matches the current probe src (avoids stale ready across retries). */
-  const [readyLiveSrc, setReadyLiveSrc] = useState<string | null>(null)
-
-  const liveSrc = liveChain[errIdx] ?? null
-  const liveReady = Boolean(liveSrc && readyLiveSrc === liveSrc)
-  const hasStatic = Boolean(staticResolved)
-  const photoAlt = `${displayName} profile photo`
-  const showPhoto = hasStatic || Boolean(liveSrc)
-  const showInitials = !hasStatic && !liveReady
-
-  const initials =
-    displayName.trim().length >= 3
-      ? displayName.slice(0, 3).toUpperCase()
-      : displayName.trim().toUpperCase().slice(0, 3) || '···'
-
-  return (
-    <div
-      className={`avatar${showPhoto ? ' avatar--photo' : ''}`}
-      {...(!showPhoto ? { 'aria-hidden': true } : {})}
-    >
-      {hasStatic && staticResolved ? (
-        <img
-          className="avatar__img avatar__img--base"
-          src={staticResolved}
-          alt={photoAlt}
-          width={320}
-          height={320}
-          decoding="async"
-          fetchPriority="high"
-        />
-      ) : null}
-      {liveSrc ? (
-        <LiveAvatarLayer
-          key={`${errIdx}-${liveSrc.slice(0, 64)}`}
-          src={liveSrc}
-          alt={photoAlt}
-          decorative={hasStatic}
-          onReady={() => setReadyLiveSrc(liveSrc)}
-          onError={() => {
-            setReadyLiveSrc(null)
-            setErrIdx((n) => n + 1)
-          }}
-        />
-      ) : null}
-      {showInitials ? <span className="avatar__initials">{initials}</span> : null}
+    <div className="avatar avatar--photo">
+      <img className="avatar__img avatar__img--base" alt={`${profile.displayName} profile photo`}
+        src={publicAssetUrl(profile.avatarSrc || 'tiktok-avatar.jpg')} width={320} height={320} fetchPriority="high" />
+      <img className={`avatar__img avatar__img--live${ready ? ' is-ready' : ''}`}
+        src={revision ? `${siteApi}/tiktok-avatar?v=${revision}` : `${siteApi}/tiktok-avatar`}
+        alt="" aria-hidden="true" width={320} height={320} decoding="async"
+        onLoad={() => setReady(true)} onError={() => setReady(false)} />
     </div>
   )
 }
 
-type HeroAvatarSectionProps = {
-  displayName: string
-  staticResolved: string | null
-  igProxyUrl: string | null
-  apiBase: string | null
-  igName: string | null
-}
-
-/** Fetches JSON profilePic; parent uses `key` so cdn state resets on API identity change. */
-function HeroAvatarSection({
-  displayName,
-  staticResolved,
-  igProxyUrl,
-  apiBase,
-  igName,
-}: HeroAvatarSectionProps) {
-  const [cdnFromJson, setCdnFromJson] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!apiBase || !igName) return
-    const ac = new AbortController()
-    const url = `${apiBase.replace(/\/$/, '')}?username=${encodeURIComponent(igName)}`
-    void fetch(url, { signal: ac.signal, credentials: 'omit' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { ok?: boolean; profilePicUrl?: string } | null) => {
-        if (j?.ok && typeof j.profilePicUrl === 'string' && /^https?:/i.test(j.profilePicUrl)) {
-          setCdnFromJson(j.profilePicUrl)
-        }
-      })
-      .catch(() => {
-        // ignore; hero falls back to static / initials
-      })
-    return () => ac.abort()
-  }, [apiBase, igName])
-
-  return (
-    <HeroAvatarImage
-      displayName={displayName}
-      igProxyUrl={igProxyUrl}
-      cdnFromJson={cdnFromJson}
-      staticResolved={staticResolved}
-    />
-  )
-}
-
 function Hero({ profile }: HeroProps) {
-  const staticResolved = useMemo(() => {
-    const raw = profile.avatarSrc?.trim()
-    if (!raw) return null
-    if (/^https?:\/\//i.test(raw)) return raw
-    return publicAssetUrl(raw)
-  }, [profile.avatarSrc])
-
-  const apiBase = useMemo(() => getInstagramApiBase(profile), [profile])
-  const igName = useMemo(() => instagramUsernameFromProfile(profile), [profile])
-  const sourceKey = useMemo(
-    () => `${apiBase ?? '∅'}:${igName ?? '∅'}`,
-    [apiBase, igName],
-  )
-
-  const igProxyUrl = useMemo(() => getInstagramProxyImageUrl(profile), [profile])
-
   return (
     <div className="hero">
-      <HeroAvatarSection
-        key={sourceKey}
-        displayName={profile.displayName}
-        staticResolved={staticResolved}
-        igProxyUrl={igProxyUrl}
-        apiBase={apiBase}
-        igName={igName}
-      />
+      <HeroAvatar profile={profile} />
       <div className="hero-copy">
         <HeroTitle heading={profile.displayName} aliases={profile.aliases} />
         {profile.tagline ? <p className="tagline hero-tagline">{profile.tagline}</p> : null}

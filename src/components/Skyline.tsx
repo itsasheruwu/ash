@@ -161,8 +161,9 @@ export default function Skyline({ notebook, paused, onToggle }: {
           </div>
         </div>
       </div>
+      <div className="skyline-shade" aria-hidden="true" />
       <div className="scene-actions">
-        <ViewCounter path={notebook ? '/?reflections' : '/'} />
+        <ViewCounter />
         <button
           type="button"
           className="motion-toggle"

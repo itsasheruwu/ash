@@ -1,9 +1,10 @@
+import { siteApi } from '../lib/siteApi'
 import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
 import SourcePill from './SourcePill'
 import { notebook, type Block, type Page } from '../data/notebook'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog'
 import ReflectionArt from './ReflectionArt'
-import { useRef, type MouseEventHandler } from 'react'
+import { useEffect, useRef, useState, type MouseEventHandler } from 'react'
 import '@fontsource-variable/caveat'
 import './notebook.css'
 
@@ -33,13 +34,14 @@ function Paragraph({ block }: { block: Block }) {
   )
 }
 
-function Scrap({ page }: { page: Page }) {
+function Scrap({ page, views, onRead }: { page: Page; views?: number; onRead: () => void }) {
   const reader = useRef<HTMLElement>(null)
   const { title, paper, excerpt, date, byline } = page
-  const credit = <><span>{date}</span>{byline && <> · <span>{byline}</span></>}</>
+  const count = views == null ? '' : views.toLocaleString('en-US') + (views === 1 ? ' view' : ' views')
+  const credit = <><span>{date}</span>{byline && <> · <span>{byline}</span></>}{count && <span style={{ whiteSpace: 'nowrap' }}> · {count}</span>}</>
   return (
-    <Dialog>
-      <DialogTrigger className={`scrap scrap-${paper}`} aria-label={byline ? `Read ${title} by ${byline}` : `Read ${title}`}>
+    <Dialog onOpenChange={open => { if (open) onRead() }}>
+      <DialogTrigger className={`scrap scrap-${paper}`} aria-description={count} aria-label={byline ? `Read ${title} by ${byline}` : `Read ${title}`}>
         <span className="scrap-date">{credit}</span>
         <span className="scrap-title">{title}</span>
         <span className="scrap-copy">{excerpt}</span>
@@ -60,7 +62,30 @@ function Scrap({ page }: { page: Page }) {
   )
 }
 
+async function loadViews(setTotals: React.Dispatch<React.SetStateAction<Record<string, number>>>, id?: string) {
+  try {
+    const response = await fetch(id ? `${siteApi}/reflection-views?id=` + encodeURIComponent(id) : `${siteApi}/reflection-views`,
+      { method: id ? 'POST' : 'GET', keepalive: !!id })
+    if (!response.ok) return
+    const data = await response.json()
+    setTotals(previous => {
+      const next = { ...previous }
+      // A slow initial read must never undo a more recent open.
+      for (const { id } of notebook) {
+        if (Number.isSafeInteger(data[id])) next[id] = Math.max(previous[id] ?? 0, data[id])
+      }
+      return next
+    })
+  } catch {
+    // Reading stays available even when the counter is offline.
+  }
+}
+
 export default function Notebook({ navigate }: { navigate: MouseEventHandler<HTMLAnchorElement> }) {
+  const [totals, setTotals] = useState<Record<string, number>>({})
+
+  useEffect(() => { void loadViews(setTotals) }, [])
+
   return (
     <>
       <a className="notebook-home" href="./" onClick={navigate}><FiArrowLeft aria-hidden="true" /> Back to Ash</a>
@@ -75,7 +100,7 @@ export default function Notebook({ navigate }: { navigate: MouseEventHandler<HTM
           </h1>
         </header>
         <div className="scraps">
-          {notebook.map(page => <Scrap key={page.title} page={page} />)}
+          {notebook.map(page => <Scrap key={page.id} page={page} views={totals[page.id]} onRead={() => void loadViews(setTotals, page.id)} />)}
         </div>
       </main>
     </>

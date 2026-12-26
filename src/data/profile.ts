@@ -54,10 +54,10 @@ export function instagramUsernameFromProfile(p: ProfileConfig): string | null {
 
 export const profile: ProfileConfig = {
   displayName: 'Ash',
-  aliases: ['ash', 'cal', 'calissick', 'itsash583', 'itsasheruwu', 'itsdavidig'],
+  aliases: ['ash', 'cal', 'Calico', 'Sol', 'calissick', 'itsash583', 'itsasheruwu', 'itsdavidig'],
   instagramUsername: 'itsdavidig',
-  avatarSrc: 'instagram-avatar.jpg',
-  // Production falls back to https://ash-chi-nine.vercel.app/api/instagram-avatar when env is unset.
+  avatarSrc: 'tiktok-avatar.jpg',
+  // Production falls back to /api/instagram-avatar when env is unset.
   // Override here only if the avatar API lives on a different host than that default / Spotify.
   tagline: 'Most active on Instagram.',
   quote: 'If I only knew then, what I know now',

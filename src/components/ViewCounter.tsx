@@ -1,11 +1,11 @@
+import { siteApi } from '../lib/siteApi'
 import { useEffect, useState } from 'react'
 import { FiEye } from 'react-icons/fi'
 
-const endpoint = import.meta.env.DEV ? '/api/views' : 'https://ash-chi-nine.vercel.app/api/views'
+const endpoint = `${siteApi}/views`
 
 // Share the initial request across StrictMode effects and component remounts.
 let pageView: Promise<number | null> | undefined
-let countedPath: string | undefined
 
 async function requestViews(method: 'GET' | 'POST') {
   try {
@@ -18,7 +18,7 @@ async function requestViews(method: 'GET' | 'POST') {
   }
 }
 
-export default function ViewCounter({ path = '/' }: { path?: string }) {
+export default function ViewCounter() {
   const [count, setCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -26,31 +26,52 @@ export default function ViewCounter({ path = '/' }: { path?: string }) {
     function update(value: number | null) {
       if (active && value !== null) setCount(old => Math.max(old ?? 0, value))
     }
-    function refresh() {
-      if (!document.hidden) void requestViews('GET').then(update)
+    let stream: EventSource | undefined
+    let retry: number | undefined
+    function disconnect() {
+      stream?.close()
+      stream = undefined
+      window.clearTimeout(retry)
     }
-    function restore(event: PageTransitionEvent) {
-      if (event.persisted) {
-        pageView = requestViews('POST')
-        void pageView.then(update)
+    function connect() {
+      disconnect()
+      if (document.hidden || !active) return
+      if (typeof EventSource === 'undefined') {
+        void requestViews('GET').then(update)
+        retry = window.setTimeout(connect, 3000)
+        return
+      }
+      const source = new EventSource(endpoint)
+      stream = source
+      source.onmessage = event => {
+        const value = Number(event.data)
+        if (source === stream && Number.isSafeInteger(value) && value >= 0) update(value)
+      }
+      source.onerror = () => {
+        if (source !== stream) return
+        disconnect()
+        void requestViews('GET').then(update)
+        retry = window.setTimeout(connect, 1500)
       }
     }
-
-    if (!pageView || countedPath !== path) {
-      countedPath = path
-      pageView = requestViews('POST')
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) connect()
     }
+
+    pageView ??= requestViews('POST')
     void pageView.then(update)
-    const timer = window.setInterval(refresh, 10000)
-    document.addEventListener('visibilitychange', refresh)
+    connect()
+    window.addEventListener('pagehide', disconnect)
+    document.addEventListener('visibilitychange', connect)
     window.addEventListener('pageshow', restore)
     return () => {
       active = false
-      window.clearInterval(timer)
-      document.removeEventListener('visibilitychange', refresh)
+      disconnect()
+      window.removeEventListener('pagehide', disconnect)
+      document.removeEventListener('visibilitychange', connect)
       window.removeEventListener('pageshow', restore)
     }
-  }, [path])
+  }, [])
 
   if (count === null) return null
   return (
